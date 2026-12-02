@@ -30,7 +30,7 @@
 
   <!-- Folhas de Estilo -->
   <link rel="stylesheet" href="assets/css/style.css?v=56">
-  <link rel="stylesheet" href="assets/css/agendar.css?v=3">
+  <link rel="stylesheet" href="assets/css/agendar.css?v=5">
 
   <!-- CDNs Mandatórias -->
   <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
@@ -160,6 +160,24 @@
           <!-- COLUNA ESQUERDA: O AGENDADOR EM PASSOS -->
           <div class="booking-stepper-card">
             
+            <!-- Barra de Progresso & Resumo Compacto (App-Style Mobile) -->
+            <div class="mobile-wizard-header" id="mobile-wizard-header">
+              <div class="mobile-wizard-top-row">
+                <span class="mobile-step-counter" id="mobile-step-counter">Etapa 1 de 4</span>
+                <span class="mobile-step-active-name" id="mobile-step-active-name">Modalidade</span>
+              </div>
+              <div class="mobile-progress-track">
+                <div class="mobile-progress-fill" id="mobile-progress-fill" style="width: 25%;"></div>
+              </div>
+              <div class="mobile-live-summary" id="mobile-live-summary" aria-label="Resumo da seleção atual">
+                <span class="mls-chip" id="mls-modality"><i data-lucide="waves"></i><span>Natação Adulto</span></span>
+                <span class="mls-sep">•</span>
+                <span class="mls-chip" id="mls-date"><i data-lucide="calendar"></i><span>Amanhã</span></span>
+                <span class="mls-sep">•</span>
+                <span class="mls-chip" id="mls-time"><i data-lucide="clock"></i><span>08:30h</span></span>
+              </div>
+            </div>
+
             <!-- Barra de Progresso / Indicador dos Passos -->
             <div class="steps-progress-bar">
               <button type="button" class="step-indicator active" data-step="1">
@@ -936,7 +954,7 @@
   </a>
 
   <!-- Script da Página de Agendamento -->
-  <script src="assets/js/agendar.js?v=4"></script>
+  <script src="assets/js/agendar.js?v=5"></script>
 </body>
 
 </html>

@@ -193,7 +193,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnOpenWhatsapp = document.getElementById('btn-whatsapp-confirm');
   const btnDownloadIcs = document.getElementById('btn-download-ics');
 
-  // 5. NAVEGAÇÃO DE PASSOS (STEPPER LOGIC)
+  // 5. NAVEGAÇÃO DE PASSOS (STEPPER / MOBILE APP-TAB WIZARD LOGIC)
+  const stepNames = {
+    1: 'Modalidade',
+    2: 'Escolha a Data',
+    3: 'Horário',
+    4: 'Seus Dados'
+  };
+
+  const mobileStepCounter = document.getElementById('mobile-step-counter');
+  const mobileStepActiveName = document.getElementById('mobile-step-active-name');
+  const mobileProgressFill = document.getElementById('mobile-progress-fill');
+
+  function pulseNextButton(btn) {
+    if (!btn) return;
+    btn.classList.remove('btn-pulse-ready');
+    void btn.offsetWidth;
+    btn.classList.add('btn-pulse-ready');
+  }
+
+  function updateMobileWizardHeader(stepNumber) {
+    if (mobileStepCounter) {
+      mobileStepCounter.textContent = `Etapa ${stepNumber} de 4`;
+    }
+    if (mobileStepActiveName) {
+      mobileStepActiveName.textContent = stepNames[stepNumber] || '';
+    }
+    if (mobileProgressFill) {
+      mobileProgressFill.style.width = `${stepNumber * 25}%`;
+    }
+  }
+
   function goToStep(stepNumber) {
     if (stepNumber < 1 || stepNumber > 4) return;
 
@@ -211,6 +241,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const prevStep = bookingState.step;
+    const slideClass = stepNumber >= prevStep ? 'step-slide-next' : 'step-slide-prev';
     bookingState.step = stepNumber;
 
     // Atualiza indicadores visuais dos steps
@@ -225,21 +257,26 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Exibe a seção ativa
+    // Atualiza barra de progresso estilo App Mobile
+    updateMobileWizardHeader(stepNumber);
+
+    // Exibe a seção ativa com transição de aba lateral suave
     stepSections.forEach((section) => {
       const sectionStep = parseInt(section.getAttribute('data-step-section'), 10);
+      section.classList.remove('step-slide-next', 'step-slide-prev');
       if (sectionStep === stepNumber) {
-        section.classList.add('active');
+        section.classList.add('active', slideClass);
       } else {
         section.classList.remove('active');
       }
     });
 
-    // Rola suavemente até o topo do card stepper se estiver em mobile
+    // Enquadra o topo do wizard na tela ao trocar de etapa no mobile (como uma nova aba limpa)
     if (window.innerWidth <= 1024) {
       const card = document.querySelector('.booking-stepper-card');
       if (card) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const cardTop = card.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - 82;
+        window.scrollTo({ top: Math.max(0, cardTop), behavior: 'smooth' });
       }
     }
 
@@ -294,6 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       updateTicketSummary();
+      pulseNextButton(btnNextStep1);
     });
   });
 
@@ -382,6 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           bookingState.date = new Date(cellDate);
           updateTicketSummary();
+          pulseNextButton(btnNextStep2);
         });
       }
 
@@ -494,6 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bookingState.timeSlot = timeVal;
 
       updateTicketSummary();
+      pulseNextButton(btnNextStep3);
     });
   });
 
@@ -514,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 10. ATUALIZAÇÃO DO VOUCHER / TICKET RESUMO
+  // 10. ATUALIZAÇÃO DO VOUCHER / TICKET RESUMO & RESUMO COMPACTO MOBILE
   function updateTicketSummary() {
     if (ticketModality) {
       ticketModality.textContent = bookingState.modality.name;
@@ -533,6 +573,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (ticketIcon && bookingState.modality.icon) {
       ticketIcon.setAttribute('data-lucide', bookingState.modality.icon);
+    }
+
+    // Atualiza resumo compacto de 1 linha no topo do Wizard Mobile
+    const mlsMod = document.getElementById('mls-modality');
+    const mlsDate = document.getElementById('mls-date');
+    const mlsTime = document.getElementById('mls-time');
+
+    if (mlsMod) {
+      const shortName = bookingState.modality.name.split(' (')[0];
+      mlsMod.innerHTML = `<i data-lucide="${bookingState.modality.icon || 'waves'}"></i><span>${shortName}</span>`;
+    }
+
+    if (mlsDate && bookingState.date) {
+      const dd = String(bookingState.date.getDate()).padStart(2, '0');
+      const mm = String(bookingState.date.getMonth() + 1).padStart(2, '0');
+      mlsDate.innerHTML = `<i data-lucide="calendar"></i><span>${dd}/${mm}</span>`;
+    }
+
+    if (mlsTime) {
+      mlsTime.innerHTML = `<i data-lucide="clock"></i><span>${bookingState.timeSlot}h</span>`;
     }
 
     if (ticketPackList && bookingState.modality.pack) {

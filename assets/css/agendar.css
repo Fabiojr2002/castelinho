@@ -210,6 +210,11 @@
   color: var(--text-primary);
 }
 
+/* Cabeçalho App-Style Mobile (Oculto no Desktop) */
+.mobile-wizard-header {
+  display: none;
+}
+
 /* Conteúdo de Cada Passo */
 .step-section {
   display: none;
@@ -220,6 +225,14 @@
   display: block;
 }
 
+.step-section.active.step-slide-next {
+  animation: stepSlideNext 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.step-section.active.step-slide-prev {
+  animation: stepSlidePrev 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @keyframes fadeInStep {
   from {
     opacity: 0;
@@ -228,6 +241,47 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes stepSlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes stepSlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.btn-pulse-ready {
+  animation: btnReadyPulse 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes btnReadyPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 12px rgba(0, 188, 212, 0.45);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.9);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 18px rgba(0, 188, 212, 0.55);
   }
 }
 
@@ -1272,7 +1326,7 @@ select.input-booking-field {
 
   .booking-summary-sidebar {
     position: static;
-    order: -1; /* Permite ver o resumo no topo se preferir ou mantê-lo após os steps */
+    order: 2; /* Mantém o wizard em primeiro plano no topo no mobile/tablet */
   }
 
   .modalities-select-grid {
@@ -1285,48 +1339,348 @@ select.input-booking-field {
 }
 
 @media (max-width: 768px) {
-  .booking-stepper-card {
-    padding: 24px 18px;
+  /* Hero super compacto no mobile para o Agendador abrir já na 1ª tela sem rolagem */
+  .booking-hero {
+    padding-top: calc(var(--header-height) + 12px);
+    padding-bottom: 12px;
   }
 
-  .steps-progress-bar {
-    overflow-x: auto;
-    padding-bottom: 16px;
+  .booking-badge {
+    padding: 5px 12px;
+    font-size: 0.7rem;
+    margin-bottom: 8px;
+  }
+
+  .booking-title {
+    font-size: 1.4rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .booking-subtitle,
+  .trust-badges-strip {
+    display: none;
+  }
+
+  .booking-container {
+    padding: 8px 14px 48px;
+  }
+
+  .booking-main-grid {
+    gap: 20px;
+  }
+
+  .booking-stepper-card {
+    padding: 18px 14px 16px;
+    border-radius: 18px;
+  }
+
+  /* Cabeçalho App-Style Mobile com barra de progresso e resumo ao vivo */
+  .mobile-wizard-header {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-wizard-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobile-step-counter {
+    font-family: var(--font-title);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cyan-glow);
+  }
+
+  .mobile-step-active-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-contrast);
+  }
+
+  .mobile-progress-track {
+    width: 100%;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .mobile-progress-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, #22d3ee 0%, #00bcd4 60%, #0284c7 100%);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mobile-live-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px 10px;
+    background: rgba(5, 11, 24, 0.75);
+    border: 1px solid rgba(0, 188, 212, 0.22);
+    border-radius: 10px;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  .mls-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .mls-chip i,
+  .mls-chip svg {
+    width: 12px;
+    height: 12px;
+    color: var(--cyan-glow);
+    flex-shrink: 0;
+  }
+
+  .mls-sep {
+    color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Abas numéricas compactas */
+  .steps-progress-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    overflow: visible;
   }
 
   .step-indicator {
-    padding: 4px 8px;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .step-number {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
   }
 
   .step-info {
-    display: none; /* Em telas muito pequenas foca apenas nos números 1, 2, 3, 4 */
+    display: none;
   }
 
+  /* Cabeçalhos das etapas compactos */
+  .step-header {
+    margin-bottom: 14px;
+  }
+
+  .step-title {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    margin-bottom: 4px;
+    gap: 8px;
+  }
+
+  .step-title i,
+  .step-title svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .step-desc {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  /* PASSO 1 (Modalidades): 2 colunas compactas — todas cabem em 1 tela sem scroll! */
   .modalities-select-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .modality-select-card {
+    padding: 12px 10px;
+    border-radius: 12px;
+  }
+
+  .modality-card-top {
+    margin-bottom: 8px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .modality-icon-wrap {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  .modality-icon-wrap i,
+  .modality-icon-wrap svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .modality-badge-age {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    text-align: right;
+    line-height: 1.2;
+  }
+
+  .modality-name {
+    font-size: 0.86rem;
+    line-height: 1.2;
+    margin-bottom: 0;
+  }
+
+  .modality-desc,
+  .modality-footer-tags {
+    display: none;
+  }
+
+  .check-selection-dot {
+    display: none;
+  }
+
+  /* Evita sobreposição do botão flutuante de WhatsApp sobre os botões do Wizard (já há WhatsApp no header) */
+  .floating-whatsapp-widget {
+    display: none !important;
+  }
+
+  /* PASSO 2 (Calendário): compacto e ajustado em 1 tela */
+  .quick-dates-label {
+    font-size: 0.74rem;
+    margin-bottom: 6px;
+  }
+
+  .quick-dates-list {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .quick-date-pill {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+
+  .calendar-wrapper {
+    padding: 12px 10px;
+    margin-bottom: 14px;
+  }
+
+  .calendar-header-nav {
+    margin-bottom: 10px;
+  }
+
+  .cal-month-title {
+    font-size: 0.94rem;
+  }
+
+  .cal-nav-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .cal-weekdays {
+    font-size: 0.68rem;
+    margin-bottom: 6px;
+  }
+
+  .cal-days-grid {
+    gap: 4px;
+  }
+
+  .cal-day-cell {
+    aspect-ratio: auto;
+    height: 36px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  /* PASSO 3 (Horários): 2 colunas compactas — todos os horários cabem em 1 tela */
+  .shift-filter-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .shift-tab-btn {
+    flex: none;
+    padding: 8px 8px;
+    font-size: 0.74rem;
+    justify-content: center;
   }
 
   .time-slots-grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .time-slot-card {
+    padding: 10px 10px;
+    gap: 4px;
+  }
+
+  .slot-time {
+    font-size: 1.05rem;
+  }
+
+  .slot-details {
+    font-size: 0.68rem;
+  }
+
+  .slot-status-badge {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+  }
+
+  /* PASSO 4 (Dados): campos compactos e rápidos de preencher */
+  .form-step-fields {
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
   .form-row-dual {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .shift-filter-tabs {
-    flex-wrap: wrap;
+  .form-label-booking {
+    font-size: 0.78rem;
+    margin-bottom: 5px;
   }
 
-  .shift-tab-btn {
-    flex: 1 1 45%;
+  .input-booking-field {
+    padding: 11px 12px 11px 38px;
+    font-size: 0.86rem;
   }
 
+  .checkbox-custom-wrap {
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
+  /* Botões de Ação ao final de cada etapa (Empilhados, 100% legíveis) */
   .step-nav-actions {
     flex-direction: column-reverse;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
+    padding-top: 14px;
   }
 
   .step-nav-actions .btn {
@@ -1358,23 +1712,24 @@ select.input-booking-field {
   }
 
   .dialog-success {
-    padding: 26px 18px;
+    padding: 24px 16px;
   }
 }
 
 @media (max-width: 480px) {
   .time-slots-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .cal-day-cell {
-    font-size: 0.84rem;
+    font-size: 0.78rem;
+    height: 34px;
   }
 
   .step-nav-actions .btn,
   .booking-ticket-card .btn,
   .success-modal-actions .btn {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     padding: 12px 14px;
   }
 }

@@ -695,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Seleção de vídeo por viewport: Original no Desktop, Nadadora no Mobile
     const updateVideoSource = () => {
       const isMobile = window.innerWidth <= 768;
-      const targetSrc = isMobile ? 'assets/media/hero-mobile.mp4' : 'assets/media/hero-desktop.mp4';
+      const targetSrc = isMobile ? 'assets/media/hero-mobile.mp4?v=2' : 'assets/media/hero-desktop.mp4?v=2';
       const targetPoster = isMobile ? 'assets/media/hero-poster-mobile.jpg' : 'assets/media/hero-poster-desktop.jpg';
       const sourceEl = document.getElementById('hero-video-source');
       const currentSrc = video.currentSrc || video.getAttribute('src') || (sourceEl ? sourceEl.getAttribute('src') : '');

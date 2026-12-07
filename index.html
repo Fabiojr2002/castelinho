@@ -84,7 +84,7 @@
     rel="stylesheet">
 
   <!-- Folha de Estilos Principal -->
-  <link rel="stylesheet" href="assets/css/style.css?v=57">
+  <link rel="stylesheet" href="assets/css/style.css?v=58">
 
   <!-- CDNs Mandatórias -->
   <!-- Lenis Smooth Scroll -->
@@ -1191,6 +1191,10 @@
 
         <!-- Conteúdo da Aba 1: Segunda a Sexta -->
         <div class="tab-panel active" id="tab-seg-sex" role="tabpanel" aria-labelledby="tab-btn-seg-sex">
+          <div class="schedule-swipe-hint" aria-hidden="true">
+            <i data-lucide="move-horizontal"></i>
+            <span>Deslize para o lado para ver Manhã, Tarde e Noite</span>
+          </div>
           <div class="schedule-periods-grid">
             <!-- Período: Manhã -->
             <div class="period-card spotlight-card">
@@ -1433,10 +1437,19 @@
               </ul>
             </div>
           </div>
+          <div class="schedule-carousel-dots" role="tablist" aria-label="Períodos Segunda a Sexta">
+            <button type="button" class="schedule-dot active" aria-label="Ver Manhã" aria-current="true"></button>
+            <button type="button" class="schedule-dot" aria-label="Ver Tarde" aria-current="false"></button>
+            <button type="button" class="schedule-dot" aria-label="Ver Noite" aria-current="false"></button>
+          </div>
         </div>
 
         <!-- Conteúdo da Aba 2: Sábado -->
         <div class="tab-panel" id="tab-sabado" role="tabpanel" aria-labelledby="tab-btn-sabado">
+          <div class="schedule-swipe-hint" aria-hidden="true">
+            <i data-lucide="move-horizontal"></i>
+            <span>Deslize para o lado para ver a programação de Sábado</span>
+          </div>
           <div class="schedule-periods-grid saturday-grid">
             <div class="period-card spotlight-card">
               <div class="period-header">
@@ -1664,114 +1677,167 @@
       </div>
     </section>
 
-    <!-- 5. LOCALIZAÇÃO & CONTATO (Mapa Estilizado & Rotas) -->
-    <section class="section location-section" id="localizacao">
+    <!-- 5. LOCALIZAÇÃO & CANAIS OFICIAIS (Padrão Moderno Unificado) -->
+    <section class="section location-section" id="localizacao" style="scroll-margin-top: 60px;">
       <div class="container">
-        <div class="section-header text-center">
-          <div class="badge-pill">
-            <i data-lucide="map-pin"></i>
-            <span>Localização Privilegiada</span>
-          </div>
-          <h2 class="section-title">Fácil acesso na Cidade São Mateus</h2>
-          <p class="section-description">
-            Avenida de fácil acesso e excelente localização na Cidade São Mateus, Zona Leste de São Paulo.
-          </p>
-        </div>
-
-        <div class="location-grid">
-          <!-- Coluna 1: Informações e Contato -->
-          <div class="location-card spotlight-card">
-            <div class="loc-header">
-              <div class="loc-icon">
-                <i data-lucide="navigation"></i>
-              </div>
-              <div>
-                <h3 class="loc-title">Academia Castelinho</h3>
-                <span class="loc-subtitle">Natação & Fitness</span>
-              </div>
+        <div class="localizacao-block">
+          <div class="section-header text-center">
+            <div class="loc-badge">
+              <span class="loc-badge-dot"></span>
+              <span>LOCALIZAÇÃO &amp; CANAIS OFICIAIS</span>
             </div>
-
-            <div class="loc-details-list">
-              <!-- Endereço -->
-              <div class="loc-item">
-                <div class="loc-item-icon">
-                  <i data-lucide="map-pin"></i>
-                </div>
-                <div class="loc-item-content">
-                  <strong>Endereço Completo:</strong>
-                  <p>Av. Maria Cursi, 306<br>Cidade São Mateus, São Paulo - SP<br>CEP: 03962-000
-                  </p>
-                </div>
-              </div>
-
-              <!-- Horário de Funcionamento -->
-              <div class="loc-item">
-                <div class="loc-item-icon">
-                  <i data-lucide="clock"></i>
-                </div>
-                <div class="loc-item-content">
-                  <strong>Horário de Funcionamento:</strong>
-                  <p>Segunda a Sexta: 06:00 às 22:00<br>Sábado: 08:00 às 14:00<br>Domingo e Feriados: Fechado</p>
-                </div>
-              </div>
-
-              <!-- Contato Rápido -->
-              <div class="loc-item">
-                <div class="loc-item-icon">
-                  <i data-lucide="phone"></i>
-                </div>
-                <div class="loc-item-content">
-                  <strong>Canais de Atendimento:</strong>
-                  <p>Telefone: <a href="tel:+551135695312" class="phone-link">(11) 3569-5312</a><br>WhatsApp: Atendimento rápido para matrículas e dúvidas</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Botões de Rotas (Google Maps / Waze) -->
-            <div class="directions-actions">
-              <a href="https://maps.google.com/?q=Av.+Maria+Cursi,+306+-+Cidade+S%C3%A3o+Mateus,+S%C3%A3o+Paulo+-+SP,+03962-000"
-                target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                <i data-lucide="map"></i>
-                <span>Abrir no Google Maps</span>
-              </a>
-              <a href="https://www.waze.com/ul?q=Avenida+Maria+Cursi+306+Cidade+Sao+Mateus+Sao+Paulo" target="_blank"
-                rel="noopener noreferrer" class="btn btn-secondary">
-                <i data-lucide="compass"></i>
-                <span>Traçar no Waze</span>
-              </a>
-            </div>
-
-            <!-- Redes Sociais Oficiais -->
-            <div class="social-channels">
-              <span class="social-title">Siga a Castelinho nas Redes:</span>
-              <div class="social-links-row">
-                <a href="https://instagram.com/castelinhoacad" target="_blank" rel="noopener noreferrer"
-                  class="social-btn instagram" aria-label="Siga nosso Instagram @castelinhoacad">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-                  <span>@castelinhoacad</span>
-                </a>
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn facebook"
-                  aria-label="Acesse nosso Facebook Oficial">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                  <span>Facebook Oficial</span>
-                </a>
-              </div>
-            </div>
+            <h2 class="section-title">Onde Estamos &amp; Nossos Canais</h2>
+            <p class="section-description">
+              Venha conhecer a Academia Castelinho na Cidade São Mateus. Localização de fácil acesso na Av. Maria Cursi, 306 com piscinas cobertas e aquecidas a 32°C e estrutura completa para toda a família.
+            </p>
           </div>
 
-          <!-- Coluna 2: Embed Interativo / Mapa Estilizado -->
-          <div class="map-card spotlight-card">
-            <div class="map-frame-wrapper">
-              <iframe title="Mapa de Localização da Academia Castelinho"
-                src="https://maps.google.com/maps?q=Av.+Maria+Cursi,+306+-+Cidade+S%C3%A3o+Mateus,+S%C3%A3o+Paulo+-+SP,+03962-000&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade">
-              </iframe>
-              <div class="map-overlay-badge">
-                <i data-lucide="map-pin" class="pin-icon"></i>
-                <div>
-                  <strong>Academia Castelinho</strong>
-                  <span>Av. Maria Cursi, 306</span>
+          <div class="loc-grid">
+            <!-- Coluna 1: Mapa Interativo & Rotas -->
+            <div class="loc-card-maps">
+              <div class="loc-maps-header">
+                <div class="loc-maps-title-wrap">
+                  <div class="loc-icon-pill">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="loc-maps-title">Unidade Academia Castelinho - São Mateus</h3>
+                    <p class="loc-maps-address">Av. Maria Cursi, 306 &bull; Cidade São Mateus, São Paulo - SP &bull; CEP 03962-000</p>
+                  </div>
+                </div>
+                <div class="loc-status-pill">
+                  <span class="loc-status-dot"></span>
+                  <span>Seg a Sábado</span>
+                </div>
+              </div>
+
+              <div class="loc-iframe-wrap">
+                <iframe
+                  title="Mapa de Localização da Academia Castelinho"
+                  src="https://maps.google.com/maps?q=Av.+Maria+Cursi,+306+-+Cidade+S%C3%A3o+Mateus,+S%C3%A3o+Paulo+-+SP,+03962-000&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  allowfullscreen=""
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
+
+              <div class="loc-maps-actions">
+                <a href="https://maps.google.com/?q=Av.+Maria+Cursi,+306+-+Cidade+S%C3%A3o+Mateus,+S%C3%A3o+Paulo+-+SP,+03962-000"
+                  target="_blank" rel="noopener noreferrer" class="loc-action-btn primary">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                  </svg>
+                  <span>Abrir no Google Maps</span>
+                </a>
+                <a href="https://www.waze.com/ul?q=Avenida+Maria+Cursi+306+Cidade+Sao+Mateus+Sao+Paulo"
+                  target="_blank" rel="noopener noreferrer" class="loc-action-btn secondary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M13.218 0C9.915 0 6.835 1.49 4.723 4.148c-1.515 1.913-2.31 4.272-2.31 6.706v1.739c0 .894-.62 1.738-1.862 1.813c-.298.025-.547.224-.547.522-.05.82.82 2.31 2.012 3.502c.82.844 1.788 1.515 2.832 2.036a3 3 0 0 0 2.955 3.528a2.966 2.966 0 0 0 2.931-2.385h2.509c.323 1.689 2.086 2.856 3.974 2.21c1.64-.546 2.36-2.409 1.763-3.924a13 13 0 0 0 1.838-1.465a10.73 10.73 0 0 0 3.18-7.65c0-2.882-1.118-5.589-3.155-7.625A10.9 10.9 0 0 0 13.218 0m0 1.217c2.558 0 4.967.994 6.78 2.807a9.53 9.53 0 0 1 2.807 6.78A9.53 9.53 0 0 1 20 17.585a9.65 9.65 0 0 1-6.78 2.807h-2.46a3.01 3.01 0 0 0-2.93-2.41a3.03 3.03 0 0 0-2.534 1.367v.024a9 9 0 0 1-2.41-1.788c-.844-.844-1.316-1.614-1.515-2.11a2.86 2.86 0 0 0 1.441-.846a2.96 2.96 0 0 0 .795-2.036v-1.789c0-2.11.696-4.197 2.012-5.861c1.863-2.385 4.62-3.726 7.6-3.726zm-2.41 5.986a1.19 1.19 0 0 0-1.191 1.192a1.19 1.19 0 0 0 1.192 1.193A1.19 1.19 0 0 0 12 8.395a1.19 1.19 0 0 0-1.192-1.192m7.204 0a1.19 1.19 0 0 0-1.192 1.192a1.19 1.19 0 0 0 1.192 1.193a1.19 1.19 0 0 0 1.192-1.193a1.19 1.19 0 0 0-1.192-1.192m-7.377 4.769a.596.596 0 0 0-.546.845a4.81 4.81 0 0 0 4.346 2.757a4.77 4.77 0 0 0 4.347-2.757a.596.596 0 0 0-.547-.845h-.025a.56.56 0 0 0-.521.348a3.59 3.59 0 0 1-3.254 2.061a3.59 3.59 0 0 1-3.254-2.061a.64.64 0 0 0-.546-.348Z"/>
+                  </svg>
+                  <span>Traçar Rota no Waze</span>
+                </a>
+              </div>
+
+              <div class="loc-maps-footer-brand">
+                <img src="assets/media/logo.png" alt="Logo Academia Castelinho" class="loc-maps-brand-logo" loading="lazy">
+                <span class="loc-maps-brand-text">CASTELINHO <span>&bull; NATAÇÃO &amp; FITNESS</span></span>
+              </div>
+            </div>
+
+            <!-- Coluna 2: Horários & Canais Oficiais -->
+            <div class="loc-sidebar">
+              <div class="loc-info-card">
+                <div class="loc-card-title-wrap">
+                  <div class="loc-icon-pill">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                  </div>
+                  <h3 class="loc-card-title">Horários de Funcionamento</h3>
+                </div>
+                <div class="loc-hours-list">
+                  <div class="loc-hour-item highlight">
+                    <span>Segunda a Sexta-feira</span>
+                    <strong>06:00 às 22:00</strong>
+                  </div>
+                  <div class="loc-hour-item">
+                    <span>Sábados</span>
+                    <strong>08:00 às 14:00</strong>
+                  </div>
+                  <div class="loc-hour-item">
+                    <span>Domingos e Feriados</span>
+                    <strong>Fechado</strong>
+                  </div>
+                  <div class="loc-hour-item">
+                    <span>Telefone Fixo</span>
+                    <strong><a href="tel:+551135695312">(11) 3569-5312</a></strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="loc-info-card">
+                <div class="loc-card-title-wrap">
+                  <div class="loc-icon-pill">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                  </div>
+                  <h3 class="loc-card-title">Canais &amp; Redes Sociais</h3>
+                </div>
+
+                <div class="loc-socials-grid">
+                  <a href="https://instagram.com/castelinhoacad" target="_blank" rel="noopener noreferrer" class="loc-social-btn instagram" aria-label="Instagram Oficial @castelinhoacad">
+                    <div class="loc-social-icon instagram">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                      </svg>
+                    </div>
+                    <div class="loc-social-content">
+                      <div class="loc-social-title">Instagram Oficial</div>
+                      <div class="loc-social-desc">@castelinhoacad &bull; Novidades e aulas</div>
+                    </div>
+                    <div class="loc-social-arrow">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </div>
+                  </a>
+
+                  <a href="https://wa.me/5511996441498?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Academia%20Castelinho%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20planos%20e%20aulas."
+                    target="_blank" rel="noopener noreferrer" class="loc-social-btn whatsapp" aria-label="WhatsApp Oficial Academia Castelinho">
+                    <div class="loc-social-icon whatsapp">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                      </svg>
+                    </div>
+                    <div class="loc-social-content">
+                      <div class="loc-social-title">WhatsApp Castelinho</div>
+                      <div class="loc-social-desc">(11) 99644-1498 &bull; Matrículas e dúvidas</div>
+                    </div>
+                    <div class="loc-social-arrow">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </div>
+                  </a>
+
+                  <a href="https://maps.google.com/?q=Av.+Maria+Cursi,+306+-+Cidade+S%C3%A3o+Mateus,+S%C3%A3o+Paulo+-+SP,+03962-000"
+                    target="_blank" rel="noopener noreferrer" class="loc-social-btn google" aria-label="Avaliações no Google da Academia Castelinho">
+                    <div class="loc-social-icon google">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="#22d3ee" stroke="none" aria-hidden="true">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                      </svg>
+                    </div>
+                    <div class="loc-social-content">
+                      <div class="loc-social-title">Google Avaliações</div>
+                      <div class="loc-social-desc">Nota 4.8 &bull; 467 avaliações de alunos</div>
+                    </div>
+                    <div class="loc-social-arrow">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </div>
+                  </a>
                 </div>
               </div>
             </div>
@@ -1887,7 +1953,7 @@
         <a href="agendar.html" class="choice-action-card card-schedule-option" style="background: #0d172e !important; border: 1.5px solid rgba(0, 188, 212, 0.4) !important;">
           <div class="choice-card-top">
             <div class="choice-icon-wrap cyan">
-              <i data-lucide="calendar-check-2" style="color: #22d3ee !important;"></i>
+              <i data-lucide="calendar-check-2"></i>
             </div>
             <span class="choice-badge-tag cyan" style="color: #22d3ee !important; background: rgba(0, 188, 212, 0.25) !important; border: 1px solid rgba(34, 211, 238, 0.8) !important; font-weight: 700;">100% Gratuita</span>
           </div>
@@ -2031,7 +2097,7 @@
   </a>
 
   <!-- Script Principal -->
-  <script src="assets/js/main.js?v=10"></script>
+  <script src="assets/js/main.js?v=11"></script>
 </body>
 
 </html>

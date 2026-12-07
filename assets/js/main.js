@@ -339,17 +339,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Localização & Mapa
-    gsap.from('.location-card, .map-card', {
+    gsap.from('.loc-card-maps, .loc-info-card', {
       scrollTrigger: {
         trigger: '#localizacao',
-        start: 'top 78%',
+        start: 'top 80%',
         toggleActions: 'play none none none'
       },
-      y: 40,
+      y: 32,
       opacity: 0,
-      stagger: 0.2,
-      duration: 0.9,
-      ease: 'power3.out'
+      stagger: 0.14,
+      duration: 0.8,
+      ease: 'power3.out',
+      clearProps: 'transform'
     });
   }
 
@@ -414,6 +415,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (activePanel) {
         activePanel.classList.add('active');
 
+        // Reseta carrossel horizontal mobile da aba ativada para o primeiro card
+        const activeTrack = activePanel.querySelector('.schedule-periods-grid');
+        if (activeTrack) {
+          activeTrack.scrollTo({ left: 0, behavior: 'auto' });
+        }
+
         // Reinicia e recalcula alturas de ScrollTrigger caso necessário
         if (window.ScrollTrigger) {
           ScrollTrigger.refresh();
@@ -421,6 +428,60 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  // 7.0 CARROSSEL HORIZONTAL MOBILE DA GRADE DE HORÁRIOS (DOTS + SNAP SYNC)
+  const initScheduleCarousels = () => {
+    const panels = document.querySelectorAll('#grade .tab-panel');
+    panels.forEach((panel) => {
+      const track = panel.querySelector('.schedule-periods-grid');
+      const dotsWrap = panel.querySelector('.schedule-carousel-dots');
+      if (!track || !dotsWrap) return;
+
+      const cards = Array.from(track.children).filter((el) => el.matches('.period-card, .schedule-info-card'));
+      const dots = Array.from(dotsWrap.querySelectorAll('.schedule-dot'));
+      if (!cards.length || !dots.length) return;
+
+      const setActiveDot = (index) => {
+        dots.forEach((d, idx) => {
+          d.classList.toggle('active', idx === index);
+          d.setAttribute('aria-current', idx === index ? 'true' : 'false');
+        });
+      };
+
+      let scrollRaf = null;
+      track.addEventListener('scroll', () => {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = null;
+          const trackLeft = track.getBoundingClientRect().left;
+          let closestIdx = 0;
+          let minDist = Infinity;
+          cards.forEach((card, idx) => {
+            const dist = Math.abs(card.getBoundingClientRect().left - trackLeft);
+            if (dist < minDist) {
+              minDist = dist;
+              closestIdx = idx;
+            }
+          });
+          setActiveDot(closestIdx);
+        });
+      }, { passive: true });
+
+      dots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => {
+          const targetCard = cards[idx];
+          if (!targetCard) return;
+          track.scrollTo({
+            left: targetCard.offsetLeft - track.offsetLeft,
+            behavior: 'smooth'
+          });
+          setActiveDot(idx);
+        });
+      });
+    });
+  };
+
+  initScheduleCarousels();
 
   // 7.1 SELETOR DE PLANOS (MENSAL VS ANUAL COM DESCONTO)
   const billingBtns = document.querySelectorAll('.pricing-billing-btn');

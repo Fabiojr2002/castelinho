@@ -553,12 +553,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (waLink) {
-        const text = `Olá! Vim pelo site da Academia Castelinho e quero iniciar minha matrícula no plano ${planName}!`;
+        const text = lower.includes('sábado') || lower.includes('sabado')
+          ? 'Olá! Vim pelo site da Academia Castelinho e gostaria de consultar vagas para as turmas de Sábado em Família!'
+          : `Olá! Vim pelo site da Academia Castelinho e quero iniciar minha matrícula no plano ${planName}!`;
         waLink.href = `https://wa.me/5511996441498?text=${encodeURIComponent(text)}`;
       }
 
       if (subtitle) {
-        subtitle.textContent = `Interessado no Plano ${planName}? Selecione uma das opções abaixo para darmos início:`;
+        subtitle.textContent = (lower.includes('sábado') || lower.includes('sabado'))
+          ? 'Quer consultar vagas para o Sábado em Família? Selecione uma das opções abaixo para darmos início:'
+          : `Interessado no Plano ${planName}? Selecione uma das opções abaixo para darmos início:`;
       }
     } else {
       if (scheduleLink) {

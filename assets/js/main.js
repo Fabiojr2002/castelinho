@@ -519,6 +519,68 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // 7.2 FAQ ACCORDION SUAVE (EXPANSÃO VISÍVEL SEM TREMOR NO TOUCH/CLICK)
+  const initPricingFaqAccordion = () => {
+    const faqItems = Array.from(document.querySelectorAll('.pricing-faq-grid .faq-item'));
+    if (!faqItems.length) return;
+
+    const closeItem = (item) => {
+      const btn = item.querySelector('.faq-question');
+      const panel = item.querySelector('.faq-answer-panel');
+      if (!panel || !item.classList.contains('open')) return;
+
+      // Trava altura atual renderizada em px antes de animar suavemente até 0px
+      const currentHeight = panel.getBoundingClientRect().height;
+      panel.style.height = `${currentHeight}px`;
+      void panel.offsetHeight;
+      item.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      panel.style.height = '0px';
+    };
+
+    const openItem = (item) => {
+      const btn = item.querySelector('.faq-question');
+      const panel = item.querySelector('.faq-answer-panel');
+      if (!panel) return;
+
+      // Fecha outros cards suavemente ao abrir um novo
+      faqItems.forEach((other) => {
+        if (other !== item && other.classList.contains('open')) {
+          closeItem(other);
+        }
+      });
+
+      const startHeight = panel.getBoundingClientRect().height;
+      panel.style.height = `${startHeight}px`;
+      void panel.offsetHeight;
+      item.classList.add('open');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      panel.style.height = `${panel.scrollHeight}px`;
+    };
+
+    faqItems.forEach((item) => {
+      const btn = item.querySelector('.faq-question');
+      const panel = item.querySelector('.faq-answer-panel');
+      if (!btn || !panel) return;
+
+      panel.addEventListener('transitionend', (e) => {
+        if (e.propertyName === 'height' && item.classList.contains('open')) {
+          panel.style.height = 'auto';
+        }
+      });
+
+      btn.addEventListener('click', () => {
+        if (item.classList.contains('open')) {
+          closeItem(item);
+        } else {
+          openItem(item);
+        }
+      });
+    });
+  };
+
+  initPricingFaqAccordion();
+
   // 8. MODAL ACESSÍVEL (<dialog>) & INTEGRAÇÃO WHATSAPP
   const modalSchedule = document.getElementById('modal-schedule');
   const closeModalBtn = document.getElementById('close-modal-btn');

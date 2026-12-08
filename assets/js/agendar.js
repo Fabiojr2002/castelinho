@@ -856,4 +856,140 @@ END:VCALENDAR`;
   } catch (err) {
     console.warn('Erro ao processar parâmetro de modalidade', err);
   }
+
+  // CONTROLADOR PASSIVO DE TOUCH-HOVER DESLIZANTE (PARIDADE MOBILE SEM CLICAR)
+  const initAgendarTouchHover = () => {
+    const TOUCH_HOVER_SELECTOR = [
+      '.btn',
+      '.btn-primary',
+      '.btn-secondary',
+      '.btn-outline',
+      '.btn-glow',
+      '.btn-header-whatsapp',
+      '.btn-step-prev',
+      '.mobile-toggle',
+      '.mobile-nav-link',
+      '.nav-link',
+      '.logo-link',
+      '.modality-select-card',
+      '.cal-nav-btn:not(:disabled)',
+      '.cal-day-cell:not(.disabled)',
+      '.quick-date-pill',
+      '.shift-tab-btn',
+      '.time-slot-card',
+      '.trust-badge-item',
+      '.how-step-card',
+      '.faq-accordion-item',
+      '.floating-whatsapp-widget',
+      '.footer-links a',
+      '.footer-phone a',
+      '.phone-link'
+    ].join(', ');
+
+    let activeEl = null;
+    let decayTimer = null;
+    let rafId = null;
+    let lastPoint = null;
+    let startPoint = null;
+    let hasMoved = false;
+
+    const clearDecay = () => {
+      if (decayTimer) {
+        clearTimeout(decayTimer);
+        decayTimer = null;
+      }
+    };
+
+    const setActiveTarget = (nextEl) => {
+      if (activeEl && activeEl !== nextEl) {
+        activeEl.classList.remove('is-touch-hover');
+      }
+      if (nextEl) {
+        nextEl.classList.add('is-touch-hover');
+        activeEl = nextEl;
+      } else {
+        activeEl = null;
+      }
+    };
+
+    const clearAll = () => {
+      clearDecay();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (activeEl) {
+        activeEl.classList.remove('is-touch-hover');
+        activeEl = null;
+      }
+    };
+
+    const resolveInteractive = (x, y, fallbackTarget) => {
+      let el = null;
+      if (typeof document.elementFromPoint === 'function') {
+        const hit = document.elementFromPoint(x, y);
+        if (hit && hit.closest) {
+          el = hit.closest(TOUCH_HOVER_SELECTOR);
+        }
+      }
+      if (!el && fallbackTarget && fallbackTarget.closest) {
+        el = fallbackTarget.closest(TOUCH_HOVER_SELECTOR);
+      }
+      return el;
+    };
+
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      clearDecay();
+      const touch = e.touches[0];
+      startPoint = { x: touch.clientX, y: touch.clientY };
+      lastPoint = startPoint;
+      hasMoved = false;
+      const target = resolveInteractive(touch.clientX, touch.clientY, e.target);
+      setActiveTarget(target);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      lastPoint = { x: touch.clientX, y: touch.clientY };
+      if (startPoint) {
+        const dx = Math.abs(touch.clientX - startPoint.x);
+        const dy = Math.abs(touch.clientY - startPoint.y);
+        if (dx > 6 || dy > 6) hasMoved = true;
+      }
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        if (!lastPoint) return;
+        const hit = typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(lastPoint.x, lastPoint.y)
+          : null;
+        const target = hit && hit.closest ? hit.closest(TOUCH_HOVER_SELECTOR) : null;
+        setActiveTarget(target);
+      });
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (!activeEl) return;
+      clearDecay();
+      if (hasMoved) {
+        clearAll();
+      } else {
+        decayTimer = setTimeout(clearAll, 180);
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', clearAll, { passive: true });
+    window.addEventListener('blur', clearAll, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearAll();
+    });
+  };
+
+  initAgendarTouchHover();
 });

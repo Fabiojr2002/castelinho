@@ -77,7 +77,9 @@
   transition: var(--transition-smooth);
 }
 
-.trust-badge-item:hover {
+.trust-badge-item:hover,
+.trust-badge-item:active,
+.trust-badge-item.is-touch-hover {
   border-color: var(--border-hover);
   transform: translateY(-2px);
   background: rgba(18, 30, 54, 0.75);
@@ -332,7 +334,9 @@
   justify-content: space-between;
 }
 
-.modality-select-card:hover {
+.modality-select-card:hover,
+.modality-select-card:active,
+.modality-select-card.is-touch-hover {
   border-color: var(--border-hover);
   background: rgba(18, 28, 50, 0.85);
   transform: translateY(-3px);
@@ -492,7 +496,9 @@
   transition: var(--transition-smooth);
 }
 
-.cal-nav-btn:hover:not(:disabled) {
+.cal-nav-btn:hover:not(:disabled),
+.cal-nav-btn:active:not(:disabled),
+.cal-nav-btn.is-touch-hover:not(:disabled) {
   background: var(--cyan-primary);
   color: #030a16;
   border-color: var(--cyan-primary);
@@ -544,7 +550,9 @@
   transition: var(--transition-smooth);
 }
 
-.cal-day-cell:hover:not(.disabled) {
+.cal-day-cell:hover:not(.disabled),
+.cal-day-cell:active:not(.disabled),
+.cal-day-cell.is-touch-hover:not(.disabled) {
   background: rgba(0, 188, 212, 0.15);
   border-color: var(--cyan-primary);
   color: var(--cyan-glow);
@@ -617,7 +625,9 @@
   transition: var(--transition-smooth);
 }
 
-.quick-date-pill:hover {
+.quick-date-pill:hover,
+.quick-date-pill:active,
+.quick-date-pill.is-touch-hover {
   background: rgba(0, 188, 212, 0.1);
   border-color: var(--cyan-primary);
   color: var(--cyan-glow);
@@ -663,7 +673,9 @@
   height: 15px;
 }
 
-.shift-tab-btn:hover {
+.shift-tab-btn:hover,
+.shift-tab-btn:active,
+.shift-tab-btn.is-touch-hover {
   color: var(--text-primary);
 }
 
@@ -693,7 +705,9 @@
   gap: 4px;
 }
 
-.time-slot-card:hover {
+.time-slot-card:hover,
+.time-slot-card:active,
+.time-slot-card.is-touch-hover {
   border-color: var(--border-hover);
   background: rgba(18, 28, 50, 0.85);
   transform: translateY(-2px);
@@ -858,7 +872,9 @@ select.input-booking-field {
   color: var(--text-secondary);
 }
 
-.btn-step-prev:hover {
+.btn-step-prev:hover,
+.btn-step-prev:active,
+.btn-step-prev.is-touch-hover {
   background: rgba(255, 255, 255, 0.1);
   color: var(--text-primary);
 }
@@ -1087,7 +1103,9 @@ select.input-booking-field {
   transition: var(--transition-smooth);
 }
 
-.how-step-card:hover {
+.how-step-card:hover,
+.how-step-card:active,
+.how-step-card.is-touch-hover {
   transform: translateY(-4px);
   border-color: var(--border-hover);
   background: var(--bg-card-hover);
@@ -1151,8 +1169,25 @@ select.input-booking-field {
   transition: var(--transition-smooth);
 }
 
-.faq-accordion-item:hover {
+.faq-accordion-item:hover,
+.faq-accordion-item:active,
+.faq-accordion-item.is-touch-hover {
   border-color: var(--border-hover);
+}
+
+/* Normalização de tap-highlight nos botões e cards do wizard */
+.modality-select-card,
+.cal-nav-btn,
+.cal-day-cell,
+.quick-date-pill,
+.shift-tab-btn,
+.time-slot-card,
+.btn-step-prev,
+.step-indicator,
+.faq-question-btn,
+.trust-badge-item,
+.how-step-card {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .faq-accordion-item.active {

@@ -1151,4 +1151,173 @@ document.addEventListener('DOMContentLoaded', () => {
   if (yearSpan) {
     yearSpan.textContent = new Date().getFullYear();
   }
+
+  // 11. CONTROLADOR PASSIVO DE TOUCH-HOVER DESLIZANTE (PARIDADE MOBILE SEM CLICAR)
+  const initMobileTouchHover = () => {
+    const TOUCH_HOVER_SELECTOR = [
+      '.btn',
+      '.btn-primary',
+      '.btn-secondary',
+      '.btn-outline',
+      '.btn-glow',
+      '.btn-header-schedule',
+      '.btn-header-whatsapp',
+      '.btn-alvo-primary',
+      '.btn-alvo-secondary',
+      '.alvo-avatar-action',
+      '.btn-pill-cyan',
+      '.media-btn',
+      '.mobile-toggle',
+      '.mobile-nav-link',
+      '.nav-link',
+      '.logo-link',
+      '.tab-btn',
+      '.pricing-billing-btn',
+      '.pricing-action-btn',
+      '.pricing-action-btn-featured',
+      '.choice-action-card',
+      '.close-dialog-btn',
+      '.loc-action-btn',
+      '.loc-social-btn',
+      '.social-btn',
+      '.floating-whatsapp-widget',
+      '.modality-column-card',
+      '.modality-strip-card',
+      '.footer-links a',
+      '.footer-phone a',
+      '.phone-link'
+    ].join(', ');
+
+    let activeEl = null;
+    let activeSpotlight = null;
+    let decayTimer = null;
+    let rafId = null;
+    let lastPoint = null;
+    let startPoint = null;
+    let hasMoved = false;
+
+    const clearDecay = () => {
+      if (decayTimer) {
+        clearTimeout(decayTimer);
+        decayTimer = null;
+      }
+    };
+
+    const updateSpotlightCoords = (el, x, y) => {
+      const spot = el ? el.closest('.spotlight-card') : null;
+      if (activeSpotlight && activeSpotlight !== spot) {
+        activeSpotlight.classList.remove('is-touch-hover');
+      }
+      if (spot && !spot.classList.contains('faq-item')) {
+        const rect = spot.getBoundingClientRect();
+        spot.style.setProperty('--mouse-x', `${x - rect.left}px`);
+        spot.style.setProperty('--mouse-y', `${y - rect.top}px`);
+        spot.classList.add('is-touch-hover');
+        activeSpotlight = spot;
+      } else {
+        activeSpotlight = null;
+      }
+    };
+
+    const setActiveTarget = (nextEl, x, y) => {
+      if (activeEl && activeEl !== nextEl) {
+        activeEl.classList.remove('is-touch-hover');
+      }
+      if (nextEl) {
+        nextEl.classList.add('is-touch-hover');
+        activeEl = nextEl;
+        updateSpotlightCoords(nextEl, x, y);
+      } else {
+        activeEl = null;
+        if (activeSpotlight) {
+          activeSpotlight.classList.remove('is-touch-hover');
+          activeSpotlight = null;
+        }
+      }
+    };
+
+    const clearAll = () => {
+      clearDecay();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (activeEl) {
+        activeEl.classList.remove('is-touch-hover');
+        activeEl = null;
+      }
+      if (activeSpotlight) {
+        activeSpotlight.classList.remove('is-touch-hover');
+        activeSpotlight = null;
+      }
+    };
+
+    const resolveInteractive = (x, y, fallbackTarget) => {
+      let el = null;
+      if (typeof document.elementFromPoint === 'function') {
+        const hit = document.elementFromPoint(x, y);
+        if (hit && hit.closest) {
+          el = hit.closest(TOUCH_HOVER_SELECTOR);
+        }
+      }
+      if (!el && fallbackTarget && fallbackTarget.closest) {
+        el = fallbackTarget.closest(TOUCH_HOVER_SELECTOR);
+      }
+      return el;
+    };
+
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      clearDecay();
+      const touch = e.touches[0];
+      startPoint = { x: touch.clientX, y: touch.clientY };
+      lastPoint = startPoint;
+      hasMoved = false;
+      const target = resolveInteractive(touch.clientX, touch.clientY, e.target);
+      setActiveTarget(target, touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      lastPoint = { x: touch.clientX, y: touch.clientY };
+      if (startPoint) {
+        const dx = Math.abs(touch.clientX - startPoint.x);
+        const dy = Math.abs(touch.clientY - startPoint.y);
+        if (dx > 6 || dy > 6) hasMoved = true;
+      }
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        if (!lastPoint) return;
+        const hit = typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(lastPoint.x, lastPoint.y)
+          : null;
+        const target = hit && hit.closest ? hit.closest(TOUCH_HOVER_SELECTOR) : null;
+        setActiveTarget(target, lastPoint.x, lastPoint.y);
+      });
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (!activeEl && !activeSpotlight) return;
+      clearDecay();
+      if (hasMoved) {
+        clearAll();
+      } else {
+        decayTimer = setTimeout(clearAll, 180);
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', clearAll, { passive: true });
+    window.addEventListener('blur', clearAll, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearAll();
+    });
+  };
+
+  initMobileTouchHover();
 });

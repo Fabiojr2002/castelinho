@@ -30,7 +30,7 @@
 
   <!-- Folhas de Estilo -->
   <link rel="stylesheet" href="assets/css/style.css?v=62">
-  <link rel="stylesheet" href="assets/css/agendar.css?v=6">
+  <link rel="stylesheet" href="assets/css/agendar.css?v=7">
 
   <!-- CDNs Mandatórias -->
   <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
@@ -163,11 +163,11 @@
             <!-- Barra de Progresso & Resumo Compacto (App-Style Mobile) -->
             <div class="mobile-wizard-header" id="mobile-wizard-header">
               <div class="mobile-wizard-top-row">
-                <span class="mobile-step-counter" id="mobile-step-counter">Etapa 1 de 4</span>
+                <span class="mobile-step-counter" id="mobile-step-counter">Etapa 1 de 5</span>
                 <span class="mobile-step-active-name" id="mobile-step-active-name">Modalidade</span>
               </div>
               <div class="mobile-progress-track">
-                <div class="mobile-progress-fill" id="mobile-progress-fill" style="width: 25%;"></div>
+                <div class="mobile-progress-fill" id="mobile-progress-fill" style="width: 20%;"></div>
               </div>
               <div class="mobile-live-summary" id="mobile-live-summary" aria-label="Resumo da seleção atual">
                 <span class="mls-chip" id="mls-modality"><i data-lucide="waves"></i><span>Natação Adulto</span></span>
@@ -209,6 +209,14 @@
                 <div class="step-info">
                   <span class="step-tag">Passo 4</span>
                   <span class="step-label">Seus Dados</span>
+                </div>
+              </button>
+
+              <button type="button" class="step-indicator step-indicator-mobile-only step-locked" data-step="5" disabled aria-disabled="true" aria-label="Passo 5: Resumo e Confirmação">
+                <span class="step-number">5</span>
+                <div class="step-info">
+                  <span class="step-tag">Passo 5</span>
+                  <span class="step-label">Resumo</span>
                 </div>
               </button>
             </div>
@@ -582,6 +590,11 @@
                   <input type="checkbox" id="booking-reminder" checked>
                   <span>Desejo receber a confirmação e lembrete gratuito da minha aula via WhatsApp 1 dia antes.</span>
                 </label>
+
+                <div class="step-validation-alert" id="step4-validation-alert" role="alert" aria-live="polite" hidden>
+                  <i data-lucide="alert-circle"></i>
+                  <span id="step4-validation-text">Preencha seu nome completo e WhatsApp com DDD para revisar o agendamento.</span>
+                </div>
               </div>
 
               <div class="step-nav-actions">
@@ -589,10 +602,24 @@
                   <i data-lucide="arrow-left"></i>
                   <span>Voltar</span>
                 </button>
+                <button type="button" class="btn btn-primary btn-glow btn-mobile-review" id="btn-next-step4">
+                  <span>Revisar Agendamento</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
                 <button type="button" class="btn btn-primary btn-glow" id="btn-submit-booking">
                   <i data-lucide="check-circle-2"></i>
                   <span>Confirmar Agendamento Gratuito</span>
                 </button>
+              </div>
+            </div>
+
+            <!-- PASSO 5 (MOBILE): RESUMO & CONFIRMAÇÃO -->
+            <div class="step-section step-section-mobile-only" data-step-section="5">
+              <div class="step-header" style="margin-bottom: 0;">
+                <h2 class="step-title">
+                  <i data-lucide="clipboard-check"></i> Revise e confirme seu agendamento
+                </h2>
+                <p class="step-desc">Tudo pronto! Confira o resumo da sua aula gratuita abaixo e toque em confirmar para reservar sua vaga.</p>
               </div>
             </div>
 
@@ -645,6 +672,17 @@
                   </div>
                 </div>
 
+                <!-- Aluno (Dinâmico após preencher Dados Pessoais) -->
+                <div class="ticket-detail-item" id="ticket-student-row" hidden>
+                  <div class="ticket-detail-icon">
+                    <i data-lucide="user-check"></i>
+                  </div>
+                  <div class="ticket-detail-info">
+                    <span class="ticket-detail-label">Aluno & WhatsApp:</span>
+                    <strong class="ticket-detail-value" id="ticket-student-value">—</strong>
+                  </div>
+                </div>
+
                 <!-- Localização -->
                 <div class="ticket-detail-item">
                   <div class="ticket-detail-icon">
@@ -683,6 +721,12 @@
               <button type="button" class="btn btn-primary btn-glow w-full" id="btn-ticket-cta">
                 <i data-lucide="sparkles"></i>
                 <span>Garantir Minha Vaga Grátis</span>
+              </button>
+
+              <!-- Voltar para editar dados (visível no Mobile na Etapa 5) -->
+              <button type="button" class="btn btn-step-prev w-full mobile-summary-back-btn" id="btn-edit-from-summary">
+                <i data-lucide="arrow-left"></i>
+                <span>Voltar e Editar Dados</span>
               </button>
 
               <div class="ticket-guarantee">
@@ -954,7 +998,7 @@
   </a>
 
   <!-- Script da Página de Agendamento -->
-  <script src="assets/js/agendar.js?v=6"></script>
+  <script src="assets/js/agendar.js?v=7"></script>
 </body>
 
 </html>

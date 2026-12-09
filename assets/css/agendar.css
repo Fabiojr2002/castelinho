@@ -1353,23 +1353,118 @@ select.input-booking-field {
   gap: 12px;
 }
 
+/* Elementos exclusivos da Etapa 5 (Resumo & Confirmação) no Mobile */
+.step-indicator-mobile-only,
+.step-section-mobile-only,
+.btn-mobile-review,
+.mobile-summary-back-btn {
+  display: none;
+}
+
+.step-indicator.step-locked,
+.step-indicator:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Alerta inline de validação nos Dados Pessoais */
+.step-validation-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.step-validation-alert[hidden] {
+  display: none !important;
+}
+
+.step-validation-alert i,
+.step-validation-alert svg {
+  width: 18px;
+  height: 18px;
+  color: #f87171;
+  flex-shrink: 0;
+}
+
+.input-booking-field.field-invalid {
+  border-color: rgba(248, 113, 113, 0.85) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22) !important;
+}
+
+#ticket-student-row[hidden] {
+  display: none !important;
+}
+
 /* 12. RESPONSIVIDADE ESPECÍFICA */
 @media (max-width: 1024px) {
-  .booking-main-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .booking-summary-sidebar {
-    position: static;
-    order: 2; /* Mantém o wizard em primeiro plano no topo no mobile/tablet */
-  }
-
   .modalities-select-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
   .how-steps-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 991px) {
+  .booking-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Mobile (<= 991px): Resumo do Agendamento e botão Confirmar 100% ocultos nas etapas 1..4 */
+  .booking-summary-sidebar {
+    display: none !important;
+    position: static;
+    order: 2;
+  }
+
+  /* Oculta resumo antecipado em chips no topo antes da conclusão dos dados pessoais */
+  .mobile-live-summary {
+    display: none !important;
+  }
+
+  /* Desbloqueia o Resumo do Agendamento somente na Etapa 5 (após validar Dados Pessoais) */
+  .booking-main-grid.is-mobile-step-5 .booking-summary-sidebar {
+    display: block !important;
+    animation: stepSlideFromRight 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .booking-main-grid.is-mobile-step-5 .booking-stepper-card {
+    padding-bottom: 18px;
+  }
+
+  .step-indicator-mobile-only {
+    display: flex;
+  }
+
+  .steps-progress-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  /* Na Etapa 4 no mobile, troca "Confirmar" por "Revisar Agendamento" (validação antes do Resumo) */
+  .step-section[data-step-section="4"] #btn-submit-booking {
+    display: none !important;
+  }
+
+  .step-section[data-step-section="4"] .btn-mobile-review {
+    display: inline-flex;
+  }
+
+  .mobile-summary-back-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
   }
 }
 
@@ -1489,10 +1584,10 @@ select.input-booking-field {
     color: rgba(255, 255, 255, 0.25);
   }
 
-  /* Abas numéricas compactas */
+  /* Abas numéricas compactas (5 etapas no mobile: Modalidade, Data, Horário, Dados, Resumo) */
   .steps-progress-bar {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 6px;
     margin-bottom: 14px;
     padding-bottom: 12px;

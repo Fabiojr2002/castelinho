@@ -164,11 +164,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const shiftTabBtns = document.querySelectorAll('.shift-tab-btn');
 
   // Elementos do Ticket Resumo
+  const bookingMainGrid = document.querySelector('.booking-main-grid');
   const ticketModality = document.getElementById('ticket-modality');
   const ticketDate = document.getElementById('ticket-date');
   const ticketTime = document.getElementById('ticket-time');
   const ticketPackList = document.getElementById('ticket-pack-list');
   const ticketIcon = document.getElementById('ticket-icon');
+  const ticketStudentRow = document.getElementById('ticket-student-row');
+  const ticketStudentValue = document.getElementById('ticket-student-value');
 
   // Formulário e Inputs
   const inputName = document.getElementById('booking-name');
@@ -176,6 +179,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const selectLevel = document.getElementById('booking-level');
   const inputNotes = document.getElementById('booking-notes');
   const checkReminder = document.getElementById('booking-reminder');
+  const step4ValidationAlert = document.getElementById('step4-validation-alert');
+  const step4ValidationText = document.getElementById('step4-validation-text');
 
   // Botões de Navegação dos Steps
   const btnNextStep1 = document.getElementById('btn-next-step1');
@@ -184,8 +189,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnPrevStep3 = document.getElementById('btn-prev-step3');
   const btnNextStep3 = document.getElementById('btn-next-step3');
   const btnPrevStep4 = document.getElementById('btn-prev-step4');
+  const btnNextStep4 = document.getElementById('btn-next-step4');
   const btnSubmitBooking = document.getElementById('btn-submit-booking');
   const btnTicketCta = document.getElementById('btn-ticket-cta');
+  const btnEditFromSummary = document.getElementById('btn-edit-from-summary');
 
   // Modal Dialog
   const successModal = document.getElementById('dialog-booking-success');
@@ -198,12 +205,110 @@ document.addEventListener('DOMContentLoaded', () => {
     1: 'Modalidade',
     2: 'Escolha a Data',
     3: 'Horário',
-    4: 'Seus Dados'
+    4: 'Seus Dados',
+    5: 'Resumo & Confirmação'
   };
 
+  let isSummaryStepUnlocked = false;
+
+  const isMobileWizard = () => window.innerWidth <= 991;
   const mobileStepCounter = document.getElementById('mobile-step-counter');
   const mobileStepActiveName = document.getElementById('mobile-step-active-name');
   const mobileProgressFill = document.getElementById('mobile-progress-fill');
+  const step5Indicator = document.querySelector('.step-indicator[data-step="5"]');
+
+  function clearStep4Validation() {
+    if (step4ValidationAlert) step4ValidationAlert.hidden = true;
+    if (inputName) inputName.classList.remove('field-invalid');
+    if (inputPhone) inputPhone.classList.remove('field-invalid');
+  }
+
+  function showStep4Validation(message, fieldToFocus) {
+    if (step4ValidationText) step4ValidationText.textContent = message;
+    if (step4ValidationAlert) step4ValidationAlert.hidden = false;
+    if (inputName) inputName.classList.remove('field-invalid');
+    if (inputPhone) inputPhone.classList.remove('field-invalid');
+    if (fieldToFocus) {
+      fieldToFocus.classList.add('field-invalid');
+      fieldToFocus.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      fieldToFocus.focus();
+    }
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  }
+
+  function syncSummaryStepLock(unlocked) {
+    isSummaryStepUnlocked = Boolean(unlocked);
+    if (!step5Indicator) return;
+    if (isSummaryStepUnlocked) {
+      step5Indicator.disabled = false;
+      step5Indicator.removeAttribute('aria-disabled');
+      step5Indicator.classList.remove('step-locked');
+    } else {
+      step5Indicator.disabled = true;
+      step5Indicator.setAttribute('aria-disabled', 'true');
+      step5Indicator.classList.add('step-locked');
+    }
+  }
+
+  function validateBookingBeforeSummary({ showError = true } = {}) {
+    if (!bookingState.modality || !bookingState.modality.id) {
+      if (showError) showStep4Validation('Selecione uma modalidade na Etapa 1 antes de revisar.');
+      return false;
+    }
+    if (!bookingState.date) {
+      if (showError) showStep4Validation('Escolha uma data no calendário (Etapa 2) antes de revisar.');
+      return false;
+    }
+    if (!bookingState.timeSlot) {
+      if (showError) showStep4Validation('Selecione um horário na Etapa 3 antes de revisar.');
+      return false;
+    }
+
+    const name = inputName ? inputName.value.trim() : '';
+    const phoneDigits = inputPhone ? inputPhone.value.replace(/\D/g, '') : '';
+
+    if (name.length < 2) {
+      if (showError) {
+        showStep4Validation('Informe o nome completo do aluno(a) para liberar o resumo.', inputName);
+      }
+      return false;
+    }
+
+    if (phoneDigits.length < 10) {
+      if (showError) {
+        showStep4Validation('Informe um número de WhatsApp válido com DDD (ex: (11) 99999-9999).', inputPhone);
+      }
+      return false;
+    }
+
+    clearStep4Validation();
+    return true;
+  }
+
+  function updateTicketStudentPreview() {
+    if (!ticketStudentRow || !ticketStudentValue) return;
+    const name = inputName ? inputName.value.trim() : '';
+    const phone = inputPhone ? inputPhone.value.trim() : '';
+    if (name || phone) {
+      const parts = [];
+      if (name) parts.push(name);
+      if (phone) parts.push(phone);
+      ticketStudentValue.textContent = parts.join(' • ');
+      ticketStudentRow.hidden = false;
+    } else {
+      ticketStudentRow.hidden = true;
+    }
+  }
+
+  function updateTicketCtaLabel(stepNumber) {
+    if (!btnTicketCta) return;
+    const isFinalConfirm = stepNumber === 5 || (!isMobileWizard() && stepNumber === 4);
+    btnTicketCta.innerHTML = isFinalConfirm
+      ? '<i data-lucide="check-circle-2"></i><span>Confirmar Agendamento Gratuito</span>'
+      : '<i data-lucide="sparkles"></i><span>Garantir Minha Vaga Grátis</span>';
+  }
 
   function pulseNextButton(btn) {
     if (!btn) return;
@@ -213,19 +318,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateMobileWizardHeader(stepNumber) {
+    const totalSteps = isMobileWizard() ? 5 : 4;
+    const clamped = Math.min(stepNumber, totalSteps);
     if (mobileStepCounter) {
-      mobileStepCounter.textContent = `Etapa ${stepNumber} de 4`;
+      mobileStepCounter.textContent = `Etapa ${clamped} de ${totalSteps}`;
     }
     if (mobileStepActiveName) {
-      mobileStepActiveName.textContent = stepNames[stepNumber] || '';
+      mobileStepActiveName.textContent = stepNames[clamped] || '';
     }
     if (mobileProgressFill) {
-      mobileProgressFill.style.width = `${stepNumber * 25}%`;
+      mobileProgressFill.style.width = `${(clamped / totalSteps) * 100}%`;
     }
   }
 
   function goToStep(stepNumber) {
-    if (stepNumber < 1 || stepNumber > 4) return;
+    const maxStep = isMobileWizard() ? 5 : 4;
+    if (stepNumber < 1 || stepNumber > maxStep) return;
 
     // Validações antes de avançar
     if (stepNumber > 1 && !bookingState.modality.id) {
@@ -240,10 +348,24 @@ document.addEventListener('DOMContentLoaded', () => {
       alert('Por favor, escolha um horário para a sua aula.');
       return;
     }
+    if (stepNumber === 5) {
+      if (!validateBookingBeforeSummary({ showError: true })) {
+        syncSummaryStepLock(false);
+        return;
+      }
+      syncSummaryStepLock(true);
+      updateTicketStudentPreview();
+      updateTicketSummary();
+    }
 
     const prevStep = bookingState.step;
     const slideClass = stepNumber >= prevStep ? 'step-slide-next' : 'step-slide-prev';
     bookingState.step = stepNumber;
+
+    // Controla visibilidade do Resumo no Mobile (somente na Etapa 5)
+    if (bookingMainGrid) {
+      bookingMainGrid.classList.toggle('is-mobile-step-5', stepNumber === 5);
+    }
 
     // Atualiza indicadores visuais dos steps
     stepIndicators.forEach((indicator) => {
@@ -257,8 +379,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Atualiza barra de progresso estilo App Mobile
+    // Atualiza barra de progresso estilo App Mobile e CTA do Ticket
     updateMobileWizardHeader(stepNumber);
+    updateTicketCtaLabel(stepNumber);
 
     // Exibe a seção ativa com transição de aba lateral suave
     stepSections.forEach((section) => {
@@ -272,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Enquadra o topo do wizard na tela ao trocar de etapa no mobile (como uma nova aba limpa)
-    if (window.innerWidth <= 1024) {
+    if (window.innerWidth <= 991) {
       const card = document.querySelector('.booking-stepper-card');
       if (card) {
         const cardTop = card.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - 82;
@@ -288,7 +411,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // Cliques nos cabeçalhos dos steps
   stepIndicators.forEach((ind) => {
     ind.addEventListener('click', () => {
+      if (ind.disabled) return;
       const targetStep = parseInt(ind.getAttribute('data-step'), 10);
+      if (targetStep === 5) {
+        if (isSummaryStepUnlocked && validateBookingBeforeSummary({ showError: true })) {
+          goToStep(5);
+        }
+        return;
+      }
       // Permite clicar apenas em passos anteriores ou já liberados
       if (targetStep <= bookingState.step || ind.classList.contains('completed')) {
         goToStep(targetStep);
@@ -303,9 +433,25 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnPrevStep3) btnPrevStep3.addEventListener('click', () => goToStep(2));
   if (btnNextStep3) btnNextStep3.addEventListener('click', () => goToStep(4));
   if (btnPrevStep4) btnPrevStep4.addEventListener('click', () => goToStep(3));
+  if (btnNextStep4) {
+    btnNextStep4.addEventListener('click', () => {
+      goToStep(5);
+    });
+  }
+  if (btnEditFromSummary) {
+    btnEditFromSummary.addEventListener('click', () => goToStep(4));
+  }
 
   if (btnTicketCta) {
     btnTicketCta.addEventListener('click', () => {
+      if (isMobileWizard()) {
+        if (bookingState.step === 5) {
+          submitBookingForm();
+        } else {
+          goToStep(5);
+        }
+        return;
+      }
       if (bookingState.step < 4) {
         goToStep(bookingState.step + 1);
       } else {
@@ -313,6 +459,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  window.addEventListener('resize', () => {
+    if (!isMobileWizard() && bookingState.step === 5) {
+      goToStep(4);
+    } else {
+      updateMobileWizardHeader(bookingState.step);
+      updateTicketCtaLabel(bookingState.step);
+    }
+  });
 
   // 6. PASSO 1: SELEÇÃO DE MODALIDADE
   modalityCards.forEach((card) => {
@@ -538,6 +693,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 9. PASSO 4: MÁSCARA DE TELEFONE E ATUALIZAÇÃO DOS CAMPOS
+  const handlePersonalFieldsChange = () => {
+    clearStep4Validation();
+    updateTicketStudentPreview();
+    const isValid = validateBookingBeforeSummary({ showError: false });
+    if (!isValid && isSummaryStepUnlocked) {
+      syncSummaryStepLock(false);
+    }
+  };
+
+  if (inputName) {
+    inputName.addEventListener('input', handlePersonalFieldsChange);
+  }
+
   if (inputPhone) {
     inputPhone.addEventListener('input', (e) => {
       let val = e.target.value.replace(/\D/g, '');
@@ -551,6 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
         val = `(${val}`;
       }
       e.target.value = val;
+      handlePersonalFieldsChange();
     });
   }
 
@@ -632,23 +801,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function submitBookingForm() {
+    if (!validateBookingBeforeSummary({ showError: true })) {
+      if (bookingState.step !== 4) {
+        goToStep(4);
+        validateBookingBeforeSummary({ showError: true });
+      }
+      return;
+    }
+
     const name = inputName ? inputName.value.trim() : '';
     const phone = inputPhone ? inputPhone.value.trim() : '';
     const level = selectLevel ? selectLevel.value : 'Iniciante';
     const notes = inputNotes ? inputNotes.value.trim() : 'Nenhuma';
     const reminder = checkReminder ? checkReminder.checked : true;
-
-    if (!name) {
-      alert('Por favor, informe seu nome completo.');
-      if (inputName) inputName.focus();
-      return;
-    }
-
-    if (!phone || phone.replace(/\D/g, '').length < 10) {
-      alert('Por favor, digite um número de WhatsApp válido com DDD.');
-      if (inputPhone) inputPhone.focus();
-      return;
-    }
 
     bookingState.client = { name, phone, level, notes, reminder };
     bookingState.bookingCode = generateBookingCode();

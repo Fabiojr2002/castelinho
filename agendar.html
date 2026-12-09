@@ -30,7 +30,7 @@
 
   <!-- Folhas de Estilo -->
   <link rel="stylesheet" href="assets/css/style.css?v=62">
-  <link rel="stylesheet" href="assets/css/agendar.css?v=7">
+  <link rel="stylesheet" href="assets/css/agendar.css?v=8">
 
   <!-- CDNs Mandatórias -->
   <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
@@ -188,7 +188,7 @@
                 </div>
               </button>
 
-              <button type="button" class="step-indicator" data-step="2">
+              <button type="button" class="step-indicator step-locked" data-step="2" disabled aria-disabled="true">
                 <span class="step-number">2</span>
                 <div class="step-info">
                   <span class="step-tag">Passo 2</span>
@@ -196,7 +196,7 @@
                 </div>
               </button>
 
-              <button type="button" class="step-indicator" data-step="3">
+              <button type="button" class="step-indicator step-locked" data-step="3" disabled aria-disabled="true">
                 <span class="step-number">3</span>
                 <div class="step-info">
                   <span class="step-tag">Passo 3</span>
@@ -204,7 +204,7 @@
                 </div>
               </button>
 
-              <button type="button" class="step-indicator" data-step="4">
+              <button type="button" class="step-indicator step-locked" data-step="4" disabled aria-disabled="true">
                 <span class="step-number">4</span>
                 <div class="step-info">
                   <span class="step-tag">Passo 4</span>
@@ -232,7 +232,7 @@
 
               <div class="modalities-select-grid">
                 <!-- Card 1: Natação Adulto -->
-                <div class="modality-select-card selected" data-modality="natacao-adulto">
+                <div class="modality-select-card" data-modality="natacao-adulto">
                   <div class="check-selection-dot"></div>
                   <div class="modality-card-top">
                     <div class="modality-icon-wrap">
@@ -347,6 +347,11 @@
                 </div>
               </div>
 
+              <div class="step-validation-alert" id="step1-validation-alert" role="alert" aria-live="polite" hidden>
+                <i data-lucide="alert-circle"></i>
+                <span id="step1-validation-text">Selecione uma modalidade acima para continuar para a escolha da data.</span>
+              </div>
+
               <div class="step-nav-actions" style="justify-content: flex-end;">
                 <button type="button" class="btn btn-primary btn-glow" id="btn-next-step1">
                   <span>Continuar para a Data</span>
@@ -368,7 +373,7 @@
               <div class="quick-dates-label">Atalhos rápidos para agendamento:</div>
               <div class="quick-dates-list">
                 <button type="button" class="quick-date-pill" data-quick-date="today">Hoje</button>
-                <button type="button" class="quick-date-pill active" data-quick-date="tomorrow">Amanhã</button>
+                <button type="button" class="quick-date-pill" data-quick-date="tomorrow">Amanhã</button>
                 <button type="button" class="quick-date-pill" data-quick-date="next-monday">Próxima Segunda-feira</button>
                 <button type="button" class="quick-date-pill" data-quick-date="next-saturday">Próximo Sábado</button>
               </div>
@@ -400,6 +405,11 @@
                 <div class="cal-days-grid" id="cal-days-grid">
                   <!-- Gerado dinamicamente pelo JavaScript -->
                 </div>
+              </div>
+
+              <div class="step-validation-alert" id="step2-validation-alert" role="alert" aria-live="polite" hidden>
+                <i data-lucide="alert-circle"></i>
+                <span id="step2-validation-text">Escolha uma data no calendário ou atalho acima para continuar para o horário.</span>
               </div>
 
               <div class="step-nav-actions">
@@ -450,8 +460,8 @@
                   </div>
                 </div>
 
-                <!-- 08:30 (Padrão Selecionado) -->
-                <div class="time-slot-card selected" data-time="08:30" data-shift="morning">
+                <!-- 08:30 -->
+                <div class="time-slot-card" data-time="08:30" data-shift="morning">
                   <div class="slot-time">08:30</div>
                   <div class="slot-details">
                     <span>Manhã</span>
@@ -512,6 +522,11 @@
                     <span class="slot-status-badge">Última Turma</span>
                   </div>
                 </div>
+              </div>
+
+              <div class="step-validation-alert" id="step3-validation-alert" role="alert" aria-live="polite" hidden>
+                <i data-lucide="alert-circle"></i>
+                <span id="step3-validation-text">Selecione um horário disponível acima para continuar para os seus dados.</span>
               </div>
 
               <div class="step-nav-actions">
@@ -642,11 +657,11 @@
                 <!-- Modalidade -->
                 <div class="ticket-detail-item">
                   <div class="ticket-detail-icon">
-                    <i data-lucide="waves" id="ticket-icon"></i>
+                    <i data-lucide="layers" id="ticket-icon"></i>
                   </div>
                   <div class="ticket-detail-info">
                     <span class="ticket-detail-label">Modalidade Escolhida:</span>
-                    <strong class="ticket-detail-value" id="ticket-modality">Natação Adulto</strong>
+                    <strong class="ticket-detail-value is-placeholder" id="ticket-modality">A escolher</strong>
                   </div>
                 </div>
 
@@ -657,7 +672,7 @@
                   </div>
                   <div class="ticket-detail-info">
                     <span class="ticket-detail-label">Data da Aula:</span>
-                    <strong class="ticket-detail-value" id="ticket-date">Amanhã</strong>
+                    <strong class="ticket-detail-value is-placeholder" id="ticket-date">A escolher</strong>
                   </div>
                 </div>
 
@@ -668,7 +683,7 @@
                   </div>
                   <div class="ticket-detail-info">
                     <span class="ticket-detail-label">Horário de Início:</span>
-                    <strong class="ticket-detail-value" id="ticket-time">08:30h (Duração: ~50min)</strong>
+                    <strong class="ticket-detail-value is-placeholder" id="ticket-time">A escolher</strong>
                   </div>
                 </div>
 
@@ -710,10 +725,7 @@
                   <i data-lucide="briefcase"></i> O que trazer no dia da sua aula:
                 </div>
                 <ul class="pack-checklist-items" id="ticket-pack-list">
-                  <li><i data-lucide="check-circle-2"></i> <span>Touca de natação</span></li>
-                  <li><i data-lucide="check-circle-2"></i> <span>Traje de banho (sunga/maiô)</span></li>
-                  <li><i data-lucide="check-circle-2"></i> <span>Óculos de natação</span></li>
-                  <li><i data-lucide="check-circle-2"></i> <span>Toalha de banho</span></li>
+                  <li><i data-lucide="info"></i> <span>Selecione uma modalidade para ver o que levar</span></li>
                 </ul>
               </div>
 
@@ -998,7 +1010,7 @@
   </a>
 
   <!-- Script da Página de Agendamento -->
-  <script src="assets/js/agendar.js?v=7"></script>
+  <script src="assets/js/agendar.js?v=8"></script>
 </body>
 
 </html>

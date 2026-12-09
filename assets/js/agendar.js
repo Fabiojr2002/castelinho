@@ -100,17 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. ESTADO DO AGENDAMENTO (REACTIVE STATE OBJECT)
+  // 3. ESTADO DO AGENDAMENTO (REACTIVE STATE OBJECT — SEM PRÉ-SELEÇÃO AUTOMÁTICA)
   const bookingState = {
     step: 1,
-    modality: {
-      id: 'natacao-adulto',
-      name: 'Natação Adulto',
-      icon: 'waves',
-      pack: ['Touca de natação', 'Traje de banho (sunga/maiô)', 'Óculos de natação', 'Toalha de banho']
-    },
-    date: null, // Objeto Date ou string ISO
-    timeSlot: '08:30',
+    modality: null,
+    date: null, // Objeto Date selecionado explicitamente pelo usuário
+    timeSlot: null, // Horário selecionado explicitamente pelo usuário
     shift: 'all',
     client: {
       name: '',
@@ -179,6 +174,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const selectLevel = document.getElementById('booking-level');
   const inputNotes = document.getElementById('booking-notes');
   const checkReminder = document.getElementById('booking-reminder');
+  const step1ValidationAlert = document.getElementById('step1-validation-alert');
+  const step1ValidationText = document.getElementById('step1-validation-text');
+  const step2ValidationAlert = document.getElementById('step2-validation-alert');
+  const step2ValidationText = document.getElementById('step2-validation-text');
+  const step3ValidationAlert = document.getElementById('step3-validation-alert');
+  const step3ValidationText = document.getElementById('step3-validation-text');
   const step4ValidationAlert = document.getElementById('step4-validation-alert');
   const step4ValidationText = document.getElementById('step4-validation-text');
 
@@ -215,54 +216,126 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileStepCounter = document.getElementById('mobile-step-counter');
   const mobileStepActiveName = document.getElementById('mobile-step-active-name');
   const mobileProgressFill = document.getElementById('mobile-progress-fill');
-  const step5Indicator = document.querySelector('.step-indicator[data-step="5"]');
 
-  function clearStep4Validation() {
-    if (step4ValidationAlert) step4ValidationAlert.hidden = true;
+  const stepAlertsMap = {
+    1: { box: step1ValidationAlert, text: step1ValidationText },
+    2: { box: step2ValidationAlert, text: step2ValidationText },
+    3: { box: step3ValidationAlert, text: step3ValidationText },
+    4: { box: step4ValidationAlert, text: step4ValidationText }
+  };
+
+  function clearStepValidation(stepNum) {
+    if (stepNum) {
+      const entry = stepAlertsMap[stepNum];
+      if (entry && entry.box) entry.box.hidden = true;
+      if (stepNum === 4) {
+        if (inputName) inputName.classList.remove('field-invalid');
+        if (inputPhone) inputPhone.classList.remove('field-invalid');
+      }
+      return;
+    }
+    Object.values(stepAlertsMap).forEach(({ box }) => {
+      if (box) box.hidden = true;
+    });
     if (inputName) inputName.classList.remove('field-invalid');
     if (inputPhone) inputPhone.classList.remove('field-invalid');
   }
 
-  function showStep4Validation(message, fieldToFocus) {
-    if (step4ValidationText) step4ValidationText.textContent = message;
-    if (step4ValidationAlert) step4ValidationAlert.hidden = false;
-    if (inputName) inputName.classList.remove('field-invalid');
-    if (inputPhone) inputPhone.classList.remove('field-invalid');
-    if (fieldToFocus) {
-      fieldToFocus.classList.add('field-invalid');
-      fieldToFocus.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      fieldToFocus.focus();
+  function showStepValidation(stepNum, message, targetEl = null) {
+    const entry = stepAlertsMap[stepNum];
+    if (entry) {
+      if (entry.text && message) entry.text.textContent = message;
+      if (entry.box) entry.box.hidden = false;
+    }
+    if (stepNum === 4) {
+      if (inputName) inputName.classList.remove('field-invalid');
+      if (inputPhone) inputPhone.classList.remove('field-invalid');
+    }
+    if (targetEl) {
+      if (stepNum === 4 && (targetEl === inputName || targetEl === inputPhone)) {
+        targetEl.classList.add('field-invalid');
+        targetEl.focus();
+      }
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (entry && entry.box) {
+      entry.box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     if (window.lucide) {
       window.lucide.createIcons();
     }
   }
 
+  function clearStep4Validation() {
+    clearStepValidation(4);
+  }
+
+  function showStep4Validation(message, fieldToFocus) {
+    showStepValidation(4, message, fieldToFocus);
+  }
+
+  function hasModalitySelected() {
+    return Boolean(bookingState.modality && bookingState.modality.id);
+  }
+
+  function hasDateSelected() {
+    return Boolean(bookingState.date instanceof Date && !Number.isNaN(bookingState.date.getTime()));
+  }
+
+  function hasTimeSelected() {
+    return Boolean(bookingState.timeSlot && String(bookingState.timeSlot).trim());
+  }
+
+  function syncStepLocks() {
+    const stepUnlocked = {
+      1: true,
+      2: hasModalitySelected(),
+      3: hasModalitySelected() && hasDateSelected(),
+      4: hasModalitySelected() && hasDateSelected() && hasTimeSelected(),
+      5: hasModalitySelected() && hasDateSelected() && hasTimeSelected() && isSummaryStepUnlocked
+    };
+
+    if (!stepUnlocked[4]) {
+      isSummaryStepUnlocked = false;
+      stepUnlocked[5] = false;
+    }
+
+    stepIndicators.forEach((ind) => {
+      const step = parseInt(ind.getAttribute('data-step'), 10);
+      const unlocked = Boolean(stepUnlocked[step]);
+      if (unlocked) {
+        ind.disabled = false;
+        ind.removeAttribute('aria-disabled');
+        ind.classList.remove('step-locked');
+      } else {
+        ind.disabled = true;
+        ind.setAttribute('aria-disabled', 'true');
+        ind.classList.add('step-locked');
+      }
+    });
+  }
+
   function syncSummaryStepLock(unlocked) {
     isSummaryStepUnlocked = Boolean(unlocked);
-    if (!step5Indicator) return;
-    if (isSummaryStepUnlocked) {
-      step5Indicator.disabled = false;
-      step5Indicator.removeAttribute('aria-disabled');
-      step5Indicator.classList.remove('step-locked');
-    } else {
-      step5Indicator.disabled = true;
-      step5Indicator.setAttribute('aria-disabled', 'true');
-      step5Indicator.classList.add('step-locked');
-    }
+    syncStepLocks();
+  }
+
+  function clearSelectedTimeSlot() {
+    bookingState.timeSlot = null;
+    timeSlotCards.forEach((s) => s.classList.remove('selected'));
+    syncSummaryStepLock(false);
   }
 
   function validateBookingBeforeSummary({ showError = true } = {}) {
-    if (!bookingState.modality || !bookingState.modality.id) {
-      if (showError) showStep4Validation('Selecione uma modalidade na Etapa 1 antes de revisar.');
+    if (!hasModalitySelected()) {
+      if (showError) showStepValidation(1, 'Selecione uma modalidade acima para continuar.');
       return false;
     }
-    if (!bookingState.date) {
-      if (showError) showStep4Validation('Escolha uma data no calendário (Etapa 2) antes de revisar.');
+    if (!hasDateSelected()) {
+      if (showError) showStepValidation(2, 'Escolha uma data no calendário ou atalho acima para continuar.');
       return false;
     }
-    if (!bookingState.timeSlot) {
-      if (showError) showStep4Validation('Selecione um horário na Etapa 3 antes de revisar.');
+    if (!hasTimeSelected()) {
+      if (showError) showStepValidation(3, 'Selecione um horário disponível acima para continuar.');
       return false;
     }
 
@@ -335,17 +408,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxStep = isMobileWizard() ? 5 : 4;
     if (stepNumber < 1 || stepNumber > maxStep) return;
 
-    // Validações antes de avançar
-    if (stepNumber > 1 && !bookingState.modality.id) {
-      alert('Por favor, selecione uma modalidade antes de avançar.');
+    // Validações obrigatórias antes de avançar para etapas futuras
+    if (stepNumber > 1 && !hasModalitySelected()) {
+      if (bookingState.step !== 1) goToStep(1);
+      showStepValidation(1, 'Selecione uma modalidade acima para continuar para a escolha da data.', document.querySelector('.modalities-select-grid'));
       return;
     }
-    if (stepNumber > 2 && !bookingState.date) {
-      alert('Por favor, selecione uma data no calendário.');
+    if (stepNumber > 2 && !hasDateSelected()) {
+      if (bookingState.step !== 2) goToStep(2);
+      showStepValidation(2, 'Escolha uma data no calendário ou atalho acima para continuar para o horário.', document.querySelector('.calendar-wrapper'));
       return;
     }
-    if (stepNumber > 3 && !bookingState.timeSlot) {
-      alert('Por favor, escolha um horário para a sua aula.');
+    if (stepNumber > 3 && !hasTimeSelected()) {
+      if (bookingState.step !== 3) goToStep(3);
+      showStepValidation(3, 'Selecione um horário disponível acima para continuar para os seus dados.', document.getElementById('time-slots-grid'));
       return;
     }
     if (stepNumber === 5) {
@@ -358,6 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateTicketSummary();
     }
 
+    clearStepValidation();
     const prevStep = bookingState.step;
     const slideClass = stepNumber >= prevStep ? 'step-slide-next' : 'step-slide-prev';
     bookingState.step = stepNumber;
@@ -367,7 +444,8 @@ document.addEventListener('DOMContentLoaded', () => {
       bookingMainGrid.classList.toggle('is-mobile-step-5', stepNumber === 5);
     }
 
-    // Atualiza indicadores visuais dos steps
+    // Atualiza indicadores visuais dos steps e travas sequenciais
+    syncStepLocks();
     stepIndicators.forEach((indicator) => {
       const step = parseInt(indicator.getAttribute('data-step'), 10);
       indicator.classList.remove('active', 'completed');
@@ -408,10 +486,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Cliques nos cabeçalhos dos steps
+  // Cliques nos cabeçalhos dos steps (só permite clicar em etapas já desbloqueadas sequencialmente)
   stepIndicators.forEach((ind) => {
     ind.addEventListener('click', () => {
-      if (ind.disabled) return;
+      if (ind.disabled || ind.classList.contains('step-locked')) return;
       const targetStep = parseInt(ind.getAttribute('data-step'), 10);
       if (targetStep === 5) {
         if (isSummaryStepUnlocked && validateBookingBeforeSummary({ showError: true })) {
@@ -419,10 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return;
       }
-      // Permite clicar apenas em passos anteriores ou já liberados
-      if (targetStep <= bookingState.step || ind.classList.contains('completed')) {
-        goToStep(targetStep);
-      }
+      goToStep(targetStep);
     });
   });
 
@@ -485,6 +560,8 @@ document.addEventListener('DOMContentLoaded', () => {
         pack: modData.pack
       };
 
+      clearStepValidation(1);
+      syncStepLocks();
       updateTicketSummary();
       pulseNextButton(btnNextStep1);
     });
@@ -573,7 +650,14 @@ document.addEventListener('DOMContentLoaded', () => {
           // Desmarca quick pills
           quickDatePills.forEach((p) => p.classList.remove('active'));
 
+          const prevDateTs = bookingState.date ? bookingState.date.getTime() : null;
           bookingState.date = new Date(cellDate);
+          // Ao trocar de dia, exige nova escolha explícita de horário
+          if (prevDateTs !== null && prevDateTs !== bookingState.date.getTime()) {
+            clearSelectedTimeSlot();
+          }
+          clearStepValidation(2);
+          syncStepLocks();
           updateTicketSummary();
           pulseNextButton(btnNextStep2);
         });
@@ -635,28 +719,23 @@ document.addEventListener('DOMContentLoaded', () => {
         targetDate.setDate(targetDate.getDate() + diff);
       }
 
+      const prevDateTs = bookingState.date ? bookingState.date.getTime() : null;
       currentMonthIndex = targetDate.getMonth();
       currentYear = targetDate.getFullYear();
       bookingState.date = new Date(targetDate);
 
+      if (prevDateTs !== null && prevDateTs !== bookingState.date.getTime()) {
+        clearSelectedTimeSlot();
+      }
+      clearStepValidation(2);
+      syncStepLocks();
       renderCalendar(currentMonthIndex, currentYear);
       updateTicketSummary();
+      pulseNextButton(btnNextStep2);
     });
   });
 
-  // Inicializa data padrão: amanhã (ou hoje se dia de semana)
-  const defaultInitialDate = new Date();
-  defaultInitialDate.setHours(0, 0, 0, 0);
-  if (defaultInitialDate.getDay() === 0) {
-    defaultInitialDate.setDate(defaultInitialDate.getDate() + 1);
-  } else {
-    // Escolhe amanhã por cortesia
-    defaultInitialDate.setDate(defaultInitialDate.getDate() + 1);
-    if (defaultInitialDate.getDay() === 0) {
-      defaultInitialDate.setDate(defaultInitialDate.getDate() + 1);
-    }
-  }
-  bookingState.date = defaultInitialDate;
+  // Renderiza o calendário SEM pré-selecionar nenhuma data automaticamente
   renderCalendar(currentMonthIndex, currentYear);
 
   // 8. PASSO 3: HORÁRIOS & FILTROS DE TURNO
@@ -668,14 +747,21 @@ document.addEventListener('DOMContentLoaded', () => {
       const shift = tab.getAttribute('data-shift');
       bookingState.shift = shift;
 
+      let selectedStillVisible = false;
       timeSlotCards.forEach((card) => {
         const cardShift = card.getAttribute('data-shift');
-        if (shift === 'all' || cardShift === shift) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
+        const visible = shift === 'all' || cardShift === shift;
+        card.style.display = visible ? 'flex' : 'none';
+        if (visible && bookingState.timeSlot && card.getAttribute('data-time') === bookingState.timeSlot) {
+          selectedStillVisible = true;
         }
       });
+
+      // Ao trocar de turno, limpa horário selecionado se não pertencer à nova lista
+      if (bookingState.timeSlot && !selectedStillVisible) {
+        clearSelectedTimeSlot();
+        updateTicketSummary();
+      }
     });
   });
 
@@ -687,6 +773,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const timeVal = slot.getAttribute('data-time');
       bookingState.timeSlot = timeVal;
 
+      clearStepValidation(3);
+      syncStepLocks();
       updateTicketSummary();
       pulseNextButton(btnNextStep3);
     });
@@ -726,22 +814,39 @@ document.addEventListener('DOMContentLoaded', () => {
   // 10. ATUALIZAÇÃO DO VOUCHER / TICKET RESUMO & RESUMO COMPACTO MOBILE
   function updateTicketSummary() {
     if (ticketModality) {
-      ticketModality.textContent = bookingState.modality.name;
+      if (hasModalitySelected()) {
+        ticketModality.textContent = bookingState.modality.name;
+        ticketModality.classList.remove('is-placeholder');
+      } else {
+        ticketModality.textContent = 'A escolher';
+        ticketModality.classList.add('is-placeholder');
+      }
     }
 
-    if (ticketDate && bookingState.date) {
-      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-      const formatted = bookingState.date.toLocaleDateString('pt-BR', options);
-      // Capitaliza a primeira letra
-      ticketDate.textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    if (ticketDate) {
+      if (hasDateSelected()) {
+        const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        const formatted = bookingState.date.toLocaleDateString('pt-BR', options);
+        ticketDate.textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+        ticketDate.classList.remove('is-placeholder');
+      } else {
+        ticketDate.textContent = 'A escolher';
+        ticketDate.classList.add('is-placeholder');
+      }
     }
 
     if (ticketTime) {
-      ticketTime.textContent = `${bookingState.timeSlot}h (Duração: ~50min)`;
+      if (hasTimeSelected()) {
+        ticketTime.textContent = `${bookingState.timeSlot}h (Duração: ~50min)`;
+        ticketTime.classList.remove('is-placeholder');
+      } else {
+        ticketTime.textContent = 'A escolher';
+        ticketTime.classList.add('is-placeholder');
+      }
     }
 
-    if (ticketIcon && bookingState.modality.icon) {
-      ticketIcon.setAttribute('data-lucide', bookingState.modality.icon);
+    if (ticketIcon) {
+      ticketIcon.setAttribute('data-lucide', hasModalitySelected() ? bookingState.modality.icon : 'layers');
     }
 
     // Atualiza resumo compacto de 1 linha no topo do Wizard Mobile
@@ -750,27 +855,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const mlsTime = document.getElementById('mls-time');
 
     if (mlsMod) {
-      const shortName = bookingState.modality.name.split(' (')[0];
-      mlsMod.innerHTML = `<i data-lucide="${bookingState.modality.icon || 'waves'}"></i><span>${shortName}</span>`;
+      if (hasModalitySelected()) {
+        const shortName = bookingState.modality.name.split(' (')[0];
+        mlsMod.innerHTML = `<i data-lucide="${bookingState.modality.icon || 'waves'}"></i><span>${shortName}</span>`;
+      } else {
+        mlsMod.innerHTML = '<i data-lucide="layers"></i><span>A escolher</span>';
+      }
     }
 
-    if (mlsDate && bookingState.date) {
-      const dd = String(bookingState.date.getDate()).padStart(2, '0');
-      const mm = String(bookingState.date.getMonth() + 1).padStart(2, '0');
-      mlsDate.innerHTML = `<i data-lucide="calendar"></i><span>${dd}/${mm}</span>`;
+    if (mlsDate) {
+      if (hasDateSelected()) {
+        const dd = String(bookingState.date.getDate()).padStart(2, '0');
+        const mm = String(bookingState.date.getMonth() + 1).padStart(2, '0');
+        mlsDate.innerHTML = `<i data-lucide="calendar"></i><span>${dd}/${mm}</span>`;
+      } else {
+        mlsDate.innerHTML = '<i data-lucide="calendar"></i><span>A escolher</span>';
+      }
     }
 
     if (mlsTime) {
-      mlsTime.innerHTML = `<i data-lucide="clock"></i><span>${bookingState.timeSlot}h</span>`;
+      if (hasTimeSelected()) {
+        mlsTime.innerHTML = `<i data-lucide="clock"></i><span>${bookingState.timeSlot}h</span>`;
+      } else {
+        mlsTime.innerHTML = '<i data-lucide="clock"></i><span>A escolher</span>';
+      }
     }
 
-    if (ticketPackList && bookingState.modality.pack) {
+    if (ticketPackList) {
       ticketPackList.innerHTML = '';
-      bookingState.modality.pack.forEach((item) => {
+      if (hasModalitySelected() && bookingState.modality.pack) {
+        bookingState.modality.pack.forEach((item) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<i data-lucide="check-circle-2"></i> <span>${item}</span>`;
+          ticketPackList.appendChild(li);
+        });
+      } else {
         const li = document.createElement('li');
-        li.innerHTML = `<i data-lucide="check-circle-2"></i> <span>${item}</span>`;
+        li.innerHTML = '<i data-lucide="info"></i> <span>Selecione uma modalidade para ver o que levar</span>';
         ticketPackList.appendChild(li);
-      });
+      }
     }
 
     if (window.lucide) {
@@ -801,6 +924,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function submitBookingForm() {
+    if (!hasModalitySelected()) {
+      goToStep(1);
+      showStepValidation(1, 'Selecione uma modalidade acima antes de confirmar seu agendamento.', document.querySelector('.modalities-select-grid'));
+      return;
+    }
+    if (!hasDateSelected()) {
+      goToStep(2);
+      showStepValidation(2, 'Escolha uma data no calendário antes de confirmar seu agendamento.', document.querySelector('.calendar-wrapper'));
+      return;
+    }
+    if (!hasTimeSelected()) {
+      goToStep(3);
+      showStepValidation(3, 'Selecione um horário disponível antes de confirmar seu agendamento.', document.getElementById('time-slots-grid'));
+      return;
+    }
     if (!validateBookingBeforeSummary({ showError: true })) {
       if (bookingState.step !== 4) {
         goToStep(4);
@@ -968,10 +1106,11 @@ END:VCALENDAR`;
     });
   }
 
-  // Inicialização inicial do ticket
+  // Inicialização inicial do ticket e travas sequenciais
+  syncStepLocks();
   updateTicketSummary();
 
-  // 15. PRÉ-SELEÇÃO DE MODALIDADE VIA QUERY PARAMETER (?modalidade=...)
+  // 15. PRÉ-SELEÇÃO DE MODALIDADE SOMENTE VIA QUERY PARAMETER (?modalidade=...)
   try {
     const urlParams = new URLSearchParams(window.location.search);
     const rawModality = (urlParams.get('modalidade') || '').toLowerCase().trim();
@@ -1007,6 +1146,7 @@ END:VCALENDAR`;
           icon: modData.icon,
           pack: modData.pack
         };
+        syncStepLocks();
         updateTicketSummary();
 
         // Rolagem suave até a área de agendamento para conveniência do usuário

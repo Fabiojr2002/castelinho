@@ -657,6 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
             clearSelectedTimeSlot();
           }
           clearStepValidation(2);
+          syncTimeSlotAvailability();
           syncStepLocks();
           updateTicketSummary();
           pulseNextButton(btnNextStep2);
@@ -728,6 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearSelectedTimeSlot();
       }
       clearStepValidation(2);
+      syncTimeSlotAvailability();
       syncStepLocks();
       renderCalendar(currentMonthIndex, currentYear);
       updateTicketSummary();
@@ -738,7 +740,39 @@ document.addEventListener('DOMContentLoaded', () => {
   // Renderiza o calendário SEM pré-selecionar nenhuma data automaticamente
   renderCalendar(currentMonthIndex, currentYear);
 
-  // 8. PASSO 3: HORÁRIOS & FILTROS DE TURNO
+  // 8. PASSO 3: HORÁRIOS & FILTROS DE TURNO (COM VALIDAÇÃO DE SÁBADO 08h-14h E HORÁRIOS ENCERRADOS HOJE)
+  function syncTimeSlotAvailability() {
+    const now = new Date();
+    const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const isSelectedToday = hasDateSelected() && bookingState.date.getTime() === todayZero.getTime();
+    const isSaturday = hasDateSelected() && bookingState.date.getDay() === 6;
+
+    timeSlotCards.forEach((card) => {
+      const timeStr = card.getAttribute('data-time') || '00:00';
+      const [hStr, mStr] = timeStr.split(':');
+      const h = parseInt(hStr, 10);
+      const mins = h * 60 + parseInt(mStr || '0', 10);
+      const badge = card.querySelector('.slot-status-badge');
+      if (badge && !badge.dataset.origText) {
+        badge.dataset.origText = badge.textContent;
+      }
+
+      const closedSat = isSaturday && (h < 8 || h >= 14);
+      const passedToday = isSelectedToday && mins <= nowMinutes + 30;
+      const disabled = closedSat || passedToday;
+
+      card.classList.toggle('disabled', disabled);
+      card.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+      if (badge) {
+        badge.textContent = closedSat ? 'Fechado (Sáb)' : (passedToday ? 'Encerrado' : (badge.dataset.origText || 'Vagas Abertas'));
+      }
+      if (disabled && bookingState.timeSlot === timeStr) {
+        clearSelectedTimeSlot();
+      }
+    });
+  }
+
   shiftTabBtns.forEach((tab) => {
     tab.addEventListener('click', () => {
       shiftTabBtns.forEach((t) => t.classList.remove('active'));
@@ -767,6 +801,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   timeSlotCards.forEach((slot) => {
     slot.addEventListener('click', () => {
+      if (slot.classList.contains('disabled')) return;
       timeSlotCards.forEach((s) => s.classList.remove('selected'));
       slot.classList.add('selected');
 
@@ -779,6 +814,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pulseNextButton(btnNextStep3);
     });
   });
+  syncTimeSlotAvailability();
 
   // 9. PASSO 4: MÁSCARA DE TELEFONE E ATUALIZAÇÃO DOS CAMPOS
   const handlePersonalFieldsChange = () => {
